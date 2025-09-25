@@ -100,16 +100,28 @@ vec3 operator/(vec3 v, double t) {
 // vec3 utility functions
 double dot(const vec3& u, const vec3& v) {
   // TODO: Write the dot product function
-  return 0.0;
+  return u.x() * v.x() + u.y() * v.y() + u.z() * v.z();
 }
 
 vec3 cross(const vec3& u, const vec3& v) {
   // TODO: Write the cross product function
-  return vec3(0, 0, 0);
+  return vec3(u.y() * v.z() - u.z() * v.y(),
+              u.z() * v.x() - u.x() * v.z(),
+              u.x() * v.y() - u.y() * v.x());
+}
+
+vec3 reflect(const vec3& v, const vec3& n) {
+  // TODO: Write the reflect function that computes the reflection of vector v around normal n
+  return v - 2 * dot(v,n) * n;
 }
 
 vec3 unit_vector(vec3 v) {
   // TODO: Write the unit vector function
+  double length = v.length();
+  // Avoid division by zero
+  if (length > 0) {
+    return v / length;
+  }
   return vec3(0, 0, 0);
 }
 

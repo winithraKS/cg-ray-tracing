@@ -19,11 +19,15 @@ void hittable_list::add(std::shared_ptr<hittable> object) {
 bool hittable_list::hit(const ray& r, interval ray_interval, hit_record& rec) const {
   hit_record temp_record;
   bool hit_something = false;
-  double closest_position = ray_interval.max;
 
   for (const auto& object : objects) {
     // TODO: Check if the ray hits the object, and update the hit record accordingly
-    
+    // Check if the ray hits the object within the current closest distance
+    if (object->hit(r, ray_interval, temp_record)) {
+      hit_something = true;
+      ray_interval.max = temp_record.t;
+      rec = temp_record;
+    }
   }
 
   return hit_something;

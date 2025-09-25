@@ -11,6 +11,11 @@
 #include <progress.hpp>
 #include <randomizer.hpp>
 
+#include <cmath>
+#include <limits>
+
+constexpr double infinity = std::numeric_limits<double>::infinity();
+
 // camera method definitions
 void camera::render(const hittable& world) {
   initialize();
@@ -45,10 +50,11 @@ void camera::initialize() {
   pixel_samples_scale = 1.0 / samples_per_pixel;
 
   // TODO: Initialize the camera parameters
-  double theta = 0.0;
-  double h = 0.0;
-  double viewport_height = 0.0;
-  double viewport_width = 0.0;
+  // Calculate viewport dimensions based on field of view
+  double theta = v_fov * M_PI / 180.0;
+  double h = tan(theta / 2.0);
+  double viewport_height = 2.0 * h;
+  double viewport_width = viewport_height * aspect_ratio;
 
   vec3 w = unit_vector(look_from - look_at);
   vec3 u = unit_vector(cross(v_up, w));
@@ -79,6 +85,26 @@ vec3 camera::sample_square() const {
 
 color camera::get_ray_color(const ray& r, int depth, const hittable& world) const {
   // TODO: Write the ray color function with recursion for ray bouncing
+  // If we've exceeded the ray bounce limit, no more light is gathered
+  if (depth <= 0) {
+    return color(0, 0, 0);
+  }
 
-  return color(0, 0, 0);
+  hit_record rec;
+  
+  // If the ray hits something (using a small epsilon to avoid self-intersection)
+  if (world.hit(r, interval(0.001, infinity), rec)) {
+    ray scattered;
+    color attenuation;
+    
+    if (rec.mat->scatter(r, rec, attenuation, scattered)) {
+      return attenuation * get_ray_color(scattered, depth - 1, world);
+    }
+    return color(0, 0, 0);
+  }
+  
+  // Background gradient (sky)
+  vec3 unit_direction = unit_vector(r.direction());
+  double a = 0.5 * (unit_direction.y() + 1.0);
+  return (1.0 - a) * color(1.0, 1.0, 1.0) + a * color(0.5, 0.7, 1.0);
 }

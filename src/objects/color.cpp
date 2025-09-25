@@ -14,6 +14,16 @@ double linear_to_gamma(double linear) {
 
 color get_color_byte(color c) {
   // TODO: Convert the color from linear space to gamma space
-  
-  return color(0, 0, 0);
+  // Gamma correction
+  double r = linear_to_gamma(c.x());
+  double g = linear_to_gamma(c.y());
+  double b = linear_to_gamma(c.z());
+
+  // Clamp to [0,255] and cast to int
+  int ir = static_cast<int>(std::clamp(255.999 * r, 0.0, 255.0));
+  int ig = static_cast<int>(std::clamp(255.999 * g, 0.0, 255.0));
+  int ib = static_cast<int>(std::clamp(255.999 * b, 0.0, 255.0));
+
+  // Store as doubles in color object, but representing integers
+  return color(ir, ig, ib);
 }
